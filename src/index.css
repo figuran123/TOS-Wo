@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --navy-950: #071324;
+    --navy-900: #0d2340;
+    --navy-800: #163661;
+    --burgundy-800: #65152c;
+    --burgundy-700: #7f1d3a;
+    --burgundy-600: #982447;
+    --burgundy-50: #fdf2f5;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f6fa;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: #7f1d3a;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(.no-global-ring):focus,
+  select:not(.no-global-ring):focus,
+  textarea:not(.no-global-ring):focus {
+    outline: none;
+    border-color: #7f1d3a;
+    box-shadow: 0 0 0 3px rgba(127, 29, 58, 0.11);
+  }
+}
+
+/* Keyframes & Elegant Motion System (Compositor-Only) */
+@keyframes viewFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes staggerFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes paperEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tooltipPop {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+}
+
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-10px, 8px, 0) scale(1.06);
+  }
+}
+
+.animate-view-enter {
+  animation: viewFadeUp 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-enter {
+  animation: tabFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalPopIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-stagger {
+  animation: staggerFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 32ms);
+}
+
+.animate-paper-enter {
+  animation: paperEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tooltip-pop {
+  animation: tooltipPop 130ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ambient-slow {
+  animation: ambientFloat 12s ease-in-out infinite;
+}
+
+.btn-tactile {
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.btn-tactile:hover {
+  transform: translateY(-1px);
+}
+.btn-tactile:active {
+  transform: scale(0.98);
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+.card-interactive {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2.5px);
+  box-shadow: 0 14px 30px -12px rgba(13, 35, 64, 0.18), 0 4px 12px -4px rgba(127, 29, 58, 0.1);
+}
+
+/* Executive Drafting Desk Backdrop for Live Paper Preview */
+.drafting-stage-bg {
+  background-color: #e7ebf2;
+  background-image: radial-gradient(rgba(13, 35, 64, 0.14) 0.9px, transparent 0.9px);
+  background-size: 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-enter,
+  .animate-tab-enter,
+  .animate-modal-in,
+  .animate-toast-in,
+  .animate-stagger,
+  .animate-paper-enter,
+  .animate-tooltip-pop,
+  .animate-ambient-slow,
+  .card-interactive,
+  .btn-tactile,
+  .btn-sheen::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Scrollbar refinements for split-screen workspace */
+.workspace-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.workspace-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.workspace-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+.workspace-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Paper document typography and print styling */
+.paper-sheet {
+  background-color: #ffffff;
+  color: #000000;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.paper-sheet table {
+  border-collapse: collapse;
+}
+
+.paper-sheet thead {
+  display: table-header-group;
+}
+
+.paper-sheet tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.page-break-before {
+  break-before: page;
+  page-break-before: always;
+}
+
+.avoid-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Rich text content inside custom documents */
+.rich-doc-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.rich-doc-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.rich-doc-content p {
+  margin-bottom: 0.45rem;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .paper-zoom-wrapper {
+    transform: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .paper-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+  }
+}

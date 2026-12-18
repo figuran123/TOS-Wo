@@ -1,0 +1,6 @@
+{
+  "name": "TataNaskah OPD",
+  "description": "Aplikasi otomasi tata naskah dinas, perapihan bahasa berbasis AI, kustomisasi desain OPD, pengarsipan, dan pencetakan dokumen resmi pemerintah daerah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
