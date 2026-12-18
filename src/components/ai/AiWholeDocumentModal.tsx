@@ -79,21 +79,21 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
   doc,
   onApplyFields,
 }) => {
-  const [mode, setMode] = useState<PolishMode>('baku');
+  const [selectedMode, setSelectedMode] = useState<PolishMode | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [results, setResults] = useState<Array<{ key: string; label: string; original: string; polished: string; checked: boolean }>>([]);
 
   const fields = extractPolishFields(doc);
 
-  const runBatchPolish = async (selectedMode: PolishMode) => {
+  const runBatchPolish = async (modeToRun: PolishMode) => {
     setLoading(true);
     setErrorMsg('');
     try {
       const nonEmpty = fields.filter((f) => f.value.trim().length > 0);
       const res = await polishWholeDocumentWithAI({
         fields: nonEmpty,
-        mode: selectedMode,
+        mode: modeToRun,
         docType: DOC_TYPE_LABELS[doc.type],
       });
       const mapped = nonEmpty.map((f) => {
@@ -116,11 +116,11 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedMode(null);
       setResults([]);
       setErrorMsg('');
-      void runBatchPolish(mode);
+      setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -145,7 +145,7 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
               Rapikan Seluruh Isi Dokumen ({DOC_TYPE_LABELS[doc.type]})
             </h3>
             <p className="text-xs text-slate-300 mt-0.5">
-              Periksa konsistensi bahasa kedinasan di seluruh bagian dokumen sebelum diterapkan.
+              Pilih salah satu mode pemrosesan untuk memeriksa konsistensi bahasa kedinasan di seluruh bagian dokumen.
             </p>
           </div>
           <button
@@ -159,13 +159,13 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
 
         <div className="p-5 overflow-y-auto space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg">
               {(
                 [
-                  { id: 'baku', label: 'Baku Dinas' },
-                  { id: 'ringkas', label: 'Ringkas' },
-                  { id: 'kembangkan', label: 'Kembangkan' },
-                  { id: 'koreksi', label: 'Koreksi EYD' },
+                  { id: 'baku', label: 'Baku Tata Naskah Dinas' },
+                  { id: 'ringkas', label: 'Ringkas & Padat' },
+                  { id: 'kembangkan', label: 'Kembangkan Poin' },
+                  { id: 'koreksi', label: 'Koreksi Ejaan & Tanda Baca' },
                 ] as const
               ).map((m) => (
                 <button
@@ -173,13 +173,13 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
                   type="button"
                   disabled={loading}
                   onClick={() => {
-                    setMode(m.id);
+                    setSelectedMode(m.id);
                     void runBatchPolish(m.id);
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    mode === m.id
+                    selectedMode === m.id
                       ? 'bg-[#7F1D3A] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-[#0D2340]'
+                      : 'text-slate-600 hover:text-[#0D2340] hover:bg-white/70'
                   }`}
                 >
                   {m.label}
@@ -189,9 +189,11 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
 
             <button
               type="button"
-              disabled={loading}
-              onClick={() => void runBatchPolish(mode)}
-              className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0D2340] bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0"
+              disabled={loading || !selectedMode}
+              onClick={() => {
+                if (selectedMode) void runBatchPolish(selectedMode);
+              }}
+              className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0D2340] bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Proses Ulang Semua
@@ -209,6 +211,15 @@ export const AiWholeDocumentModal: React.FC<AiWholeDocumentModalProps> = ({
             <div className="py-16 flex flex-col items-center justify-center text-slate-500 gap-2 text-sm">
               <Loader2 className="w-6 h-6 animate-spin text-[#7F1D3A]" />
               <span>Sedang memeriksa dan merapikan seluruh bagian dokumen...</span>
+            </div>
+          ) : !selectedMode && results.length === 0 ? (
+            <div className="py-14 px-6 border border-dashed border-slate-300 rounded-xl bg-slate-50/70 text-center space-y-2">
+              <div className="text-sm font-semibold text-[#0D2340]">
+                Pilih Mode Perapihan AI Terlebih Dahulu
+              </div>
+              <p className="text-xs text-slate-600 max-w-lg mx-auto leading-relaxed">
+                Klik salah satu tombol mode di atas (<strong>Baku Tata Naskah Dinas</strong>, <strong>Ringkas &amp; Padat</strong>, <strong>Kembangkan Poin</strong>, atau <strong>Koreksi Ejaan &amp; Tanda Baca</strong>) untuk mulai memproses seluruh bagian teks dokumen.
+              </p>
             </div>
           ) : (
             <div className="space-y-4">

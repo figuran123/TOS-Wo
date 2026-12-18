@@ -81,3 +81,51 @@ export function todayIsoDate(): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+const TIMEZONE_BY_ZONA: Record<ZonaWaktu, string> = {
+  WIB: 'Asia/Jakarta',
+  WITA: 'Asia/Makassar',
+  WIT: 'Asia/Jayapura',
+};
+
+export function formatWaktuRealtimeIndonesia(
+  date: Date,
+  zona: ZonaWaktu = 'WIB'
+): string {
+  const timeZone = TIMEZONE_BY_ZONA[zona] || 'Asia/Jakarta';
+  try {
+    const parts = new Intl.DateTimeFormat('id-ID', {
+      timeZone,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value ?? '';
+
+    const weekday = get('weekday');
+    const day = get('day');
+    const month = get('month');
+    const year = get('year');
+    const hour = get('hour').padStart(2, '0');
+    const minute = get('minute').padStart(2, '0');
+    const second = get('second').padStart(2, '0');
+
+    return `${weekday}, ${day} ${month} ${year} pukul ${hour}:${minute}:${second} ${zona}`;
+  } catch {
+    const hari = HARI_ID[date.getDay()];
+    const d = date.getDate();
+    const m = BULAN_ID[date.getMonth()];
+    const y = date.getFullYear();
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    const ss = String(date.getSeconds()).padStart(2, '0');
+    return `${hari}, ${d} ${m} ${y} pukul ${hh}:${mm}:${ss} ${zona}`;
+  }
+}

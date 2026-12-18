@@ -43,14 +43,14 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
   fieldName,
   onApply,
 }) => {
-  const [mode, setMode] = useState<PolishMode>('baku');
+  const [selectedMode, setSelectedMode] = useState<PolishMode | null>(null);
   const [customInstruction, setCustomInstruction] = useState('');
   const [suggestion, setSuggestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const runPolish = async (selectedMode: PolishMode) => {
+  const runPolish = async (modeToRun: PolishMode) => {
     if (!originalText.trim()) {
       setErrorMsg('Teks asli masih kosong. Silakan isi kalimat terlebih dahulu sebelum menggunakan AI.');
       return;
@@ -60,7 +60,7 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
     try {
       const res = await polishTextWithAI({
         text: originalText,
-        mode: selectedMode,
+        mode: modeToRun,
         docType,
         fieldName,
         customInstruction,
@@ -75,14 +75,12 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedMode(null);
       setSuggestion('');
       setErrorMsg('');
+      setLoading(false);
       setCopied(false);
-      if (originalText.trim()) {
-        void runPolish(mode);
-      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -121,27 +119,40 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4">
-          {/* Mode selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {MODE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  setMode(opt.value);
-                  void runPolish(opt.value);
-                }}
-                disabled={loading}
-                className={`text-left p-3 rounded-xl border transition-colors ${
-                  mode === opt.value
-                    ? 'border-[#7F1D3A] bg-[#FDF2F5]/75 text-[#0D2340]'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <div className="text-xs font-semibold">{opt.label}</div>
-                <div className="text-[11px] text-slate-500 mt-1 leading-snug">{opt.desc}</div>
-              </button>
-            ))}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#0D2340]">
+                Pilih Mode Pemrosesan AI (proses dimulai setelah Anda memilih):
+              </span>
+              {!selectedMode && !loading && (
+                <span className="text-[11px] font-medium text-[#7F1D3A]">
+                  Belum ada mode dipilih
+                </span>
+              )}
+            </div>
+
+            {/* Mode selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    setSelectedMode(opt.value);
+                    void runPolish(opt.value);
+                  }}
+                  disabled={loading}
+                  className={`btn-tactile text-left p-3 rounded-xl border transition-all ${
+                    selectedMode === opt.value
+                      ? 'border-[#7F1D3A] bg-[#FDF2F5]/85 text-[#0D2340] ring-1 ring-[#7F1D3A]/20'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-[#0D2340]/40 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="text-xs font-semibold">{opt.label}</div>
+                  <div className="text-[11px] text-slate-500 mt-1 leading-snug">{opt.desc}</div>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Optional instruction */}
@@ -150,14 +161,16 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
               type="text"
               value={customInstruction}
               onChange={(e) => setCustomInstruction(e.target.value)}
-              placeholder="Instruksi opsional (misal: Tambahkan kalimat penekanan disiplin waktu atau perhalus sapaan)"
+              placeholder="Instruksi opsional sebelum/saat memproses (misal: Tambahkan kalimat penekanan disiplin waktu)"
               className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7F1D3A]/15 focus:border-[#7F1D3A]"
             />
             <button
               type="button"
-              onClick={() => void runPolish(mode)}
-              disabled={loading}
-              className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0D2340] rounded-lg hover:bg-[#163661] disabled:opacity-50 whitespace-nowrap shrink-0"
+              onClick={() => {
+                if (selectedMode) void runPolish(selectedMode);
+              }}
+              disabled={loading || !selectedMode}
+              className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0D2340] rounded-lg hover:bg-[#163661] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap shrink-0"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5" />}
               Proses Ulang
@@ -202,6 +215,13 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
                     <Loader2 className="w-4 h-4 animate-spin text-[#7F1D3A]" />
                     Sedang menyusun kalimat dinas...
                   </div>
+                ) : !selectedMode && !suggestion ? (
+                  <div className="flex flex-col items-center justify-center h-36 text-center px-4 gap-2 text-slate-500">
+                    <Wand2 className="w-5 h-5 text-[#7F1D3A]/70" />
+                    <p className="text-xs leading-relaxed max-w-xs">
+                      Silakan pilih salah satu mode di atas (<strong>Baku Tata Naskah Dinas</strong>, <strong>Ringkas &amp; Padat</strong>, <strong>Kembangkan Poin</strong>, atau <strong>Koreksi Ejaan &amp; Tanda Baca</strong>) untuk memulai proses AI.
+                    </p>
+                  </div>
                 ) : (
                   <textarea
                     value={suggestion}
@@ -219,9 +239,11 @@ export const AiPolishModal: React.FC<AiPolishModalProps> = ({
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200 bg-[#F4F6FA]">
           <button
             type="button"
-            onClick={() => void runPolish(mode)}
-            disabled={loading}
-            className="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0D2340] bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap shrink-0"
+            onClick={() => {
+              if (selectedMode) void runPolish(selectedMode);
+            }}
+            disabled={loading || !selectedMode}
+            className="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0D2340] bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Buat Ulang

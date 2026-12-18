@@ -1197,7 +1197,7 @@ export const MonevTemplate: React.FC<TemplateProps> = ({ doc, opd }) => {
             textDecoration: 'underline',
           }}
         >
-          INSTRUMEN &amp; BERITA ACARA MONITORING DAN EVALUASI
+          LAPORAN MONITORING DAN EVALUASI
         </div>
         {nomorDisplay && <div style={{ marginTop: '2pt' }}>Nomor : {nomorDisplay}</div>}
       </div>
@@ -1331,14 +1331,12 @@ export const MonevTemplate: React.FC<TemplateProps> = ({ doc, opd }) => {
           tanggalPlaceholderText={doc.tanggalPlaceholderText}
           draftSignatureMode={doc.draftSignatureMode}
           ttePlaceholders={doc.ttePlaceholders}
-          layout={{ ...layout, signatureLayout: 'dua_kolom' }}
-          showDateLine={layout.datePosition !== 'sembunyikan'}
-          secondaryColumn={{
-            topLabel: 'Mengetahui / Pihak yang Dimonev,',
-            jabatan: p.pihakDimonev.jabatan,
-            nama: p.pihakDimonev.nama,
-            nip: p.pihakDimonev.nip,
+          layout={{
+            ...layout,
+            signatureLayout:
+              layout.signatureLayout === 'dua_kolom' ? 'kanan' : layout.signatureLayout,
           }}
+          showDateLine={layout.datePosition !== 'sembunyikan'}
         />
       )}
 

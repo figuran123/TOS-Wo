@@ -130,6 +130,44 @@
   }
 }
 
+@keyframes orbitFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) rotate(8deg);
+  }
+}
+
+@keyframes revealSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroShimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes barGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .animate-view-enter {
   animation: viewFadeUp 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -147,8 +185,8 @@
 }
 
 .animate-stagger {
-  animation: staggerFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--stagger-i, 0) * 32ms);
+  animation: staggerFadeUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 38ms);
 }
 
 .animate-paper-enter {
@@ -161,6 +199,45 @@
 
 .animate-ambient-slow {
   animation: ambientFloat 12s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitFloat 16s ease-in-out infinite;
+}
+
+.animate-reveal-right {
+  animation: revealSlideRight 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--reveal-i, 0) * 65ms);
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: barGrowX 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 55ms + 180ms);
+}
+
+.hero-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 75% 30%, rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 75% 30%, rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+}
+
+.hero-divider-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(244, 63, 94, 0.45), rgba(255, 255, 255, 0.06));
+}
+
+.hero-divider-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: heroShimmerSweep 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .btn-tactile {
@@ -203,6 +280,27 @@
   box-shadow: 0 14px 30px -12px rgba(13, 35, 64, 0.18), 0 4px 12px -4px rgba(127, 29, 58, 0.1);
 }
 
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+.card-spotlight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #0d2340, #7f1d3a, #c24168);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.card-spotlight:hover::before {
+  transform: scaleX(1);
+}
+
 /* Executive Drafting Desk Backdrop for Live Paper Preview */
 .drafting-stage-bg {
   background-color: #e7ebf2;
@@ -219,7 +317,12 @@
   .animate-paper-enter,
   .animate-tooltip-pop,
   .animate-ambient-slow,
+  .animate-orbit-slow,
+  .animate-reveal-right,
+  .animate-bar-grow,
+  .hero-divider-shimmer::after,
   .card-interactive,
+  .card-spotlight::before,
   .btn-tactile,
   .btn-sheen::after {
     animation: none !important;

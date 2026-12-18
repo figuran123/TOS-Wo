@@ -355,86 +355,55 @@ export const MonevForm: React.FC<Props> = ({
         />
       )}
 
-      {/* Penandatangan 2 Kolom */}
-      <div className="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Penandatangan Laporan Monev */}
+      <div className="pt-3 border-t border-slate-200">
         <div className="p-3 border border-slate-200 rounded-lg space-y-2">
-          <div className="text-xs font-semibold text-slate-800">Pihak yang Dimonev (Kiri)</div>
-          <input
-            type="text"
-            value={payload.pihakDimonev.nama}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                pihakDimonev: { ...payload.pihakDimonev, nama: e.target.value },
-              })
-            }
-            placeholder="Nama Pejabat / Perwakilan"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
-          />
-          <input
-            type="text"
-            value={payload.pihakDimonev.nip}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                pihakDimonev: { ...payload.pihakDimonev, nip: e.target.value },
-              })
-            }
-            placeholder="NIP"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded font-mono"
-          />
-          <input
-            type="text"
-            value={payload.pihakDimonev.jabatan}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                pihakDimonev: { ...payload.pihakDimonev, jabatan: e.target.value },
-              })
-            }
-            placeholder="Jabatan"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
-          />
-        </div>
-
-        <div className="p-3 border border-slate-200 rounded-lg space-y-2">
-          <div className="text-xs font-semibold text-slate-800">Ketua Tim Evaluator (Kanan)</div>
-          <input
-            type="text"
-            value={payload.ketuaTimMonev.nama}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                ketuaTimMonev: { ...payload.ketuaTimMonev, nama: e.target.value },
-              })
-            }
-            placeholder="Nama Ketua Tim"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
-          />
-          <input
-            type="text"
-            value={payload.ketuaTimMonev.nip}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                ketuaTimMonev: { ...payload.ketuaTimMonev, nip: e.target.value },
-              })
-            }
-            placeholder="NIP"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded font-mono"
-          />
-          <input
-            type="text"
-            value={payload.ketuaTimMonev.jabatan}
-            onChange={(e) =>
-              onChange({
-                ...payload,
-                ketuaTimMonev: { ...payload.ketuaTimMonev, jabatan: e.target.value },
-              })
-            }
-            placeholder="Jabatan"
-            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-slate-800">
+              Penandatangan Laporan Monev (Ketua Tim Evaluator)
+            </div>
+            <span className="text-[11px] text-slate-500">
+              Disusun setelah kegiatan selesai
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={payload.ketuaTimMonev.nama}
+              onChange={(e) =>
+                onChange({
+                  ...payload,
+                  ketuaTimMonev: { ...payload.ketuaTimMonev, nama: e.target.value },
+                })
+              }
+              placeholder="Nama Ketua Tim"
+              className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
+            />
+            <input
+              type="text"
+              value={payload.ketuaTimMonev.nip}
+              onChange={(e) =>
+                onChange({
+                  ...payload,
+                  ketuaTimMonev: { ...payload.ketuaTimMonev, nip: e.target.value },
+                })
+              }
+              placeholder="NIP"
+              className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded font-mono"
+            />
+            <input
+              type="text"
+              value={payload.ketuaTimMonev.jabatan}
+              onChange={(e) =>
+                onChange({
+                  ...payload,
+                  ketuaTimMonev: { ...payload.ketuaTimMonev, jabatan: e.target.value },
+                })
+              }
+              placeholder="Jabatan"
+              className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded"
+            />
+          </div>
         </div>
       </div>
 

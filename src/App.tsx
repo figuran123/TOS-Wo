@@ -5,6 +5,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  Clock,
   Database,
   FileCog,
   FilePlus2,
@@ -36,7 +37,7 @@ import {
 import { naskahRepo } from './services/storage/repository';
 import { createDocumentRecord, createId, resolveDraftNomor } from './utils/documentFactory';
 import { DOC_TYPE_LABELS } from './utils/numbering';
-import { todayIsoDate } from './utils/dateId';
+import { formatWaktuRealtimeIndonesia, todayIsoDate } from './utils/dateId';
 import { DashboardView } from './components/views/DashboardView';
 import { ActivitiesView } from './components/views/ActivitiesView';
 import { ArchiveView } from './components/views/ArchiveView';
@@ -117,6 +118,14 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const toggleSidebarCollapsed = () => {
     setSidebarCollapsed((prev) => {
@@ -700,7 +709,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden print:overflow-visible print:block">
-        <header className="no-print h-14 px-4 sm:px-6 bg-white/90 backdrop-blur-md border-b border-slate-200/90 flex items-center justify-between gap-4 shrink-0">
+        <header className="no-print min-h-14 px-4 sm:px-6 py-2 md:py-0 bg-white/90 backdrop-blur-md border-b border-slate-200/90 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -730,44 +739,60 @@ export default function App() {
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2.5 text-xs text-slate-600">
-            <select
-              value={activeOpd.id}
-              onChange={(e) => persistActiveOpdId(e.target.value)}
-              className="max-w-xs px-3 py-1.5 text-xs bg-[#F4F6FA] border border-slate-200 rounded-lg text-[#0D2340] font-medium truncate"
-              aria-label="Pilih Profil OPD Aktif"
-            >
-              {opdProfiles.map((opd) => (
-                <option key={opd.id} value={opd.id}>
-                  {opd.namaOpd}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center gap-2 sm:gap-2.5 ml-auto shrink-0">
+            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-600">
+              <select
+                value={activeOpd.id}
+                onChange={(e) => persistActiveOpdId(e.target.value)}
+                className="max-w-[145px] lg:max-w-[180px] xl:max-w-[220px] px-2.5 py-1.5 text-xs bg-[#F4F6FA] border border-slate-200 rounded-lg text-[#0D2340] font-medium truncate"
+                aria-label="Pilih Profil OPD Aktif"
+              >
+                {opdProfiles.map((opd) => (
+                  <option key={opd.id} value={opd.id}>
+                    {opd.namaOpd}
+                  </option>
+                ))}
+              </select>
 
-            <button
-              type="button"
-              onClick={() => {
-                setCommandOpen(true);
-                setCommandQuery('');
-              }}
-              className="btn-tactile inline-flex items-center gap-2 px-3 py-1.5 text-xs text-slate-600 bg-[#F4F6FA] hover:bg-[#FDF2F5] hover:text-[#7F1D3A] hover:border-[#7F1D3A]/30 border border-slate-200 rounded-lg whitespace-nowrap shrink-0"
-              title="Pencarian Cepat (Ctrl+K)"
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Cari Cepat</span>
-              <kbd className="font-mono text-[10px] text-slate-400">⌘K</kbd>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCommandOpen(true);
+                  setCommandQuery('');
+                }}
+                className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-600 bg-[#F4F6FA] hover:bg-[#FDF2F5] hover:text-[#7F1D3A] hover:border-[#7F1D3A]/30 border border-slate-200 rounded-lg whitespace-nowrap shrink-0"
+                title="Pencarian Cepat (Ctrl+K)"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden 2xl:inline">Cari Cepat</span>
+                <kbd className="font-mono text-[10px] text-slate-400">⌘K</kbd>
+              </button>
+            </div>
 
-          <div className="shrink-0">
             <button
               type="button"
               onClick={() => setCurrentView('create')}
-              className="btn-tactile btn-sheen inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#7F1D3A] hover:bg-[#65152C] rounded-lg shadow-xs whitespace-nowrap shrink-0"
+              className="btn-tactile btn-sheen inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#7F1D3A] hover:bg-[#65152C] rounded-lg shadow-xs whitespace-nowrap shrink-0"
             >
               <ClipboardList className="w-3.5 h-3.5" />
               Buat Draf
             </button>
+
+            <div
+              className="hidden md:flex items-center gap-1.5 pl-2.5 border-l border-slate-200/90 text-xs font-medium text-[#0D2340] tabular-nums whitespace-nowrap shrink-0"
+              aria-label="Waktu realtime"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#7F1D3A] shrink-0" />
+              <span>{formatWaktuRealtimeIndonesia(now, activeOpd.zonaWaktu)}</span>
+            </div>
+          </div>
+
+          <div
+            className="md:hidden w-full pt-1.5 border-t border-slate-100 flex items-center justify-end gap-1.5 text-[11px] font-medium text-[#0D2340] tabular-nums whitespace-nowrap"
+            aria-label="Waktu realtime"
+          >
+            <Clock className="w-3 h-3 text-[#7F1D3A] shrink-0" />
+            <span>{formatWaktuRealtimeIndonesia(now, activeOpd.zonaWaktu)}</span>
           </div>
         </header>
 
