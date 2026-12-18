@@ -1,13 +1,4 @@
-interface VercelReq {
-  method?: string;
-}
-
-interface VercelRes {
-  status: (code: number) => VercelRes;
-  json: (data: unknown) => unknown;
-}
-
-export default function handler(req: VercelReq, res: VercelRes) {
+export default function handler(req, res) {
   if (req.method && req.method !== 'GET') {
     return res.status(405).json({ error: 'Metode tidak diizinkan.' });
   }

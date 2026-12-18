@@ -1,18 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-type PolishMode = 'baku' | 'ringkas' | 'kembangkan' | 'koreksi';
-
-interface VercelReq {
-  method?: string;
-  body?: unknown;
-}
-
-interface VercelRes {
-  status: (code: number) => VercelRes;
-  json: (data: unknown) => unknown;
-}
-
-function getModePrompt(mode: PolishMode): string {
+function getModePrompt(mode) {
   switch (mode) {
     case 'baku':
       return 'Ubah menjadi bahasa Indonesia baku Tata Naskah Dinas pemerintahan daerah sesuai EYD V, kalimat efektif, formal, sopan, lugas, dan tepat struktur birokrasi Indonesia.';
@@ -22,13 +10,14 @@ function getModePrompt(mode: PolishMode): string {
       return 'Kembangkan poin-poin singkat atau catatan kasar berikut menjadi paragraf naskah dinas yang utuh, koheren, formal sesuai EYD V, dan siap cetak.';
     case 'koreksi':
       return 'Koreksi ejaan, diksi kata baku KBBI, huruf kapital, dan tanda baca sesuai EYD V tanpa mengubah struktur kalimat dan makna asli penulis.';
+    default:
+      return 'Ubah menjadi bahasa Indonesia baku Tata Naskah Dinas pemerintahan daerah sesuai EYD V, kalimat efektif, formal, sopan, lugas, dan tepat struktur birokrasi Indonesia.';
   }
 }
 
-function mapGeminiError(error: unknown): { status: number; message: string } {
-  const errObj = error as { status?: number; message?: string };
-  const rawMessage = errObj?.message || String(error || '');
-  const status = typeof errObj?.status === 'number' ? errObj.status : 500;
+function mapGeminiError(error) {
+  const rawMessage = error?.message || String(error || '');
+  const status = typeof error?.status === 'number' ? error.status : 500;
 
   if (
     status === 401 ||
@@ -67,7 +56,7 @@ function mapGeminiError(error: unknown): { status: number; message: string } {
   };
 }
 
-export default async function handler(req: VercelReq, res: VercelRes) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Metode tidak diizinkan. Gunakan POST.' });
   }
@@ -75,12 +64,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   try {
     const rawBody =
       typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-    const { fields, mode, docType, customInstruction } = rawBody as {
-      fields?: Array<{ key: string; label: string; value: string }>;
-      mode?: PolishMode;
-      docType?: string;
-      customInstruction?: string;
-    };
+    const { fields, mode, docType, customInstruction } = rawBody;
 
     if (!Array.isArray(fields) || fields.length === 0) {
       return res
@@ -88,7 +72,9 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         .json({ error: 'Tidak ada bagian teks dokumen yang dikirim untuk dirapikan.' });
     }
 
-    const nonEmptyFields = fields.filter((f) => f.value && f.value.trim().length > 0);
+    const nonEmptyFields = fields.filter(
+      (f) => f && typeof f.value === 'string' && f.value.trim().length > 0
+    );
     if (nonEmptyFields.length === 0) {
       return res
         .status(400)
@@ -104,7 +90,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     }
 
     const ai = new GoogleGenAI({ apiKey });
-    const selectedMode: PolishMode =
+    const selectedMode =
       mode && ['baku', 'ringkas', 'kembangkan', 'koreksi'].includes(mode) ? mode : 'baku';
 
     const systemInstruction = [
@@ -153,7 +139,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     });
 
     const rawJson = interaction.output_text?.trim() || '{"items":[]}';
-    const parsed = JSON.parse(rawJson) as { items: Array<{ key: string; polished: string }> };
+    const parsed = JSON.parse(rawJson);
 
     return res.status(200).json({ items: parsed.items || [] });
   } catch (error) {
