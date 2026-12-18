@@ -78,7 +78,7 @@ async function startServer() {
   app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok', service: 'TataNaskah OPD' });
+    res.json({ status: 'ok', service: 'TOS-Wo (Template Otomatis Surat Wokey)' });
   });
 
   app.post('/api/ai/polish', async (req: Request, res: Response) => {
@@ -251,7 +251,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`TataNaskah OPD berjalan pada http://0.0.0.0:${PORT}`);
+    console.log(`TOS-Wo berjalan pada http://0.0.0.0:${PORT}`);
   });
 }
 
